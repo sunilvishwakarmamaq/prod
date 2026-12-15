@@ -1,0 +1,9 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json",
+  "version": "4.0",
+  "datasetReference": {
+    "byPath": {
+      "path": "../../Models/9b8a7efd-950a-532f-8055-8b1f0c0609c7.SemanticModel"
+    }
+  }
+}
