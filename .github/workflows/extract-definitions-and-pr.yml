@@ -1,0 +1,143 @@
+name: Extract Fabric definitions and open PR
+
+on:
+  workflow_dispatch:
+    inputs:
+      workspace_id:
+        description: Incubation workspace ID
+        required: true
+        type: string
+      report_item_id:
+        description: Report item ID
+        required: true
+        type: string
+      semantic_model_item_id:
+        description: Semantic model item ID referenced by this report
+        required: true
+        type: string
+      confirm_repo_storage:
+        description: Confirm definitions are approved for this repository visibility (public if repository is public)
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: fabric-promotion-dev
+  cancel-in-progress: false
+
+jobs:
+  extract-validate-merge:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      REQUEST_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Require repository storage confirmation
+        env:
+          CONFIRM_REPO_STORAGE: ${{ inputs.confirm_repo_storage }}
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          if [[ "$CONFIRM_REPO_STORAGE" != "true" ]]; then
+            echo "::error::Approval to store these definitions in GitHub is required."
+            exit 1
+          fi
+          if [[ "$REPOSITORY_PRIVATE" != "true" ]]; then
+            echo "::warning::This repository is public. Extracted definitions will be publicly readable; only approved non-sensitive content may be stored here."
+          fi
+
+      - name: Check out current dev
+        uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test promotion runner
+        run: python -B -m unittest discover -s tests -v
+
+      - name: Extract Fabric definitions into Git item folders
+        env:
+          FABRIC_ACCESS_TOKEN: ${{ secrets.FABRIC_ACCESS_TOKEN }}
+          WORKSPACE_ID: ${{ inputs.workspace_id }}
+          REPORT_ITEM_ID: ${{ inputs.report_item_id }}
+          SEMANTIC_MODEL_ITEM_ID: ${{ inputs.semantic_model_item_id }}
+        run: |
+          python scripts/fabric_promotion.py extract \
+            --workspace-id "$WORKSPACE_ID" \
+            --report-id "$REPORT_ITEM_ID" \
+            --semantic-model-id "$SEMANTIC_MODEL_ITEM_ID" \
+            --request-id "$REQUEST_ID"
+
+      - name: Create request feature branch from dev and open PR
+        id: request
+        run: |
+          branch="promotion/$REQUEST_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -- Reports/ Models/ "promotion-requests/$REQUEST_ID.json"
+          git commit -m "Promote Fabric items for request $REQUEST_ID"
+          git push --set-upstream origin "$branch"
+          sha="$(git rev-parse HEAD)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          gh api --method POST "repos/$GH_REPO/statuses/$sha" \
+            -f state=pending -f context=fabric-promotion/validation \
+            -f description="Running deterministic Fabric validation"
+          pr_url="$(gh pr create --repo "$GH_REPO" --base dev --head "$branch" \
+            --title "Fabric promotion $REQUEST_ID" \
+            --body "Workflow-owned request. The validation skill must pass for this exact head before automatic merge into dev. No workspace deployment is performed.")"
+          echo "pr_url=$pr_url" >> "$GITHUB_OUTPUT"
+          echo "Promotion PR: $pr_url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run validation skill on committed PR content
+        id: validation
+        run: |
+          python scripts/fabric_promotion.py validate \
+            --manifest "promotion-requests/$REQUEST_ID.json" \
+            --skill skills/fabric-promotion-validation/SKILL.md
+
+      - name: Publish validation result on the PR head
+        if: always() && steps.request.outputs.sha != ''
+        env:
+          VALIDATION_OUTCOME: ${{ steps.validation.outcome }}
+          PR_SHA: ${{ steps.request.outputs.sha }}
+        run: |
+          state=failure
+          if [[ "$VALIDATION_OUTCOME" == "success" ]]; then state=success; fi
+          gh api --method POST "repos/$GH_REPO/statuses/$PR_SHA" \
+            -f "state=$state" -f context=fabric-promotion/validation \
+            -f "description=Fabric validation: $state" \
+            -f "target_url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          echo "Fabric validation: $state" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Merge only the validated PR head into dev
+        env:
+          PR_URL: ${{ steps.request.outputs.pr_url }}
+          PR_SHA: ${{ steps.request.outputs.sha }}
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            echo "::error::Working tree changed after the PR commit; refusing merge."
+            exit 1
+          fi
+          gh pr merge "$PR_URL" --repo "$GH_REPO" --merge --match-head-commit "$PR_SHA"
+
+      - name: Create or reuse release PR without merging main
+        run: |
+          existing="$(gh pr list --repo "$GH_REPO" --head dev --base main \
+            --state open --json number --jq '.[0].number // empty')"
+          if [[ -z "$existing" ]]; then
+            gh pr create --repo "$GH_REPO" --base main --head dev \
+              --title "Promote dev to main" \
+              --body "Validated changes merged into dev. Review this release PR before merging into main. This workflow does not merge main or deploy to Fabric."
+          fi
