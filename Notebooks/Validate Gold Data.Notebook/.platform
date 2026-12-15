@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "Validate Gold Data",
+    "description": "Reconcile source and derived totals; initialize isolated output schemas."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "3fb11db7-64f2-91ce-4a08-fd707476d9b2"
+  }
+}

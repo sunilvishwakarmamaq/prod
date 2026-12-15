@@ -1,0 +1,335 @@
+table 'Sales Detail'
+
+	measure 'Row Count' = COUNTROWS('Sales Detail')
+		formatString: #,##0.00
+
+	measure 'Total Value' = SUM('Sales Detail'[SalesAmount])
+		formatString: #,##0.00
+
+	measure 'Total Quantity' = SUM('Sales Detail'[Quantity])
+		formatString: #,##0.00
+
+	/// Distinct nonblank orders in the current filter context; an order with multiple lines is counted once.
+	measure 'Order Count' = DISTINCTCOUNTNOBLANK('Sales Detail'[OrderKey])
+		formatString: #,##0
+		displayFolder: Sales Metrics
+		lineageTag: f9dae3b7-e1a8-4d22-a7bc-35df20661e96
+
+	/// Total Value FontColor color; HighPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure FontColor_TotalValue_HighPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#324047", _value > 0, "#18551D", "#A51919")
+		displayFolder: CSX Formatting
+		lineageTag: a8cd5abc-c453-44b5-8414-05d040731a45
+
+	/// Total Value FontColor color; LowPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure FontColor_TotalValue_LowPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#324047", _value > 0, "#A51919", "#18551D")
+		displayFolder: CSX Formatting
+		lineageTag: b6d2761e-dff4-485f-8173-3d58e0c99438
+
+	/// Total Value CellBG color; HighPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure CellBG_TotalValue_HighPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#C8E6C9", "#FFCDD2")
+		displayFolder: CSX Formatting
+		lineageTag: e45cda74-d2f4-459d-b8d1-33f2ea12f32a
+
+	/// Total Value CellBG color; LowPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure CellBG_TotalValue_LowPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#FFCDD2", "#C8E6C9")
+		displayFolder: CSX Formatting
+		lineageTag: e2add59f-72bd-4148-83fc-56a319fa022a
+
+	/// Total Value Bars_Table color; HighPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure Bars_Table_TotalValue_HighPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#C8E6C9", "#FFCDD2")
+		displayFolder: CSX Formatting
+		lineageTag: 5d84fa07-6b79-4610-a2b7-8daea9df88c0
+
+	/// Total Value Bars_Table color; LowPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure Bars_Table_TotalValue_LowPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#FFCDD2", "#C8E6C9")
+		displayFolder: CSX Formatting
+		lineageTag: a39aadb0-3a4b-4d6d-b5cb-7c17838b7fc0
+
+	/// Total Value Bars_Chart color; HighPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure Bars_Chart_TotalValue_HighPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#90A4AE", _value > 0, "#2E7D32", "#C62828")
+		displayFolder: CSX Formatting
+		lineageTag: d622964e-7b2e-4d41-9840-6eb517c9791f
+
+	/// Total Value Bars_Chart color; LowPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure Bars_Chart_TotalValue_LowPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#90A4AE", _value > 0, "#C62828", "#2E7D32")
+		displayFolder: CSX Formatting
+		lineageTag: 228ddb1a-432b-47fb-956c-508020743602
+
+	/// Total Quantity FontColor color; HighPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure FontColor_TotalQuantity_HighPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#324047", _value > 0, "#18551D", "#A51919")
+		displayFolder: CSX Formatting
+		lineageTag: 1ff774fe-6c2a-4369-9181-489a4c5baf84
+
+	/// Total Quantity FontColor color; LowPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure FontColor_TotalQuantity_LowPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#324047", _value > 0, "#A51919", "#18551D")
+		displayFolder: CSX Formatting
+		lineageTag: fbcbc98d-379b-44f8-9445-496c8bc1fe13
+
+	/// Total Quantity CellBG color; HighPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure CellBG_TotalQuantity_HighPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#C8E6C9", "#FFCDD2")
+		displayFolder: CSX Formatting
+		lineageTag: c71d474b-7c70-4992-876f-99fef253553f
+
+	/// Total Quantity CellBG color; LowPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure CellBG_TotalQuantity_LowPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#FFCDD2", "#C8E6C9")
+		displayFolder: CSX Formatting
+		lineageTag: 0cf79d99-f227-4fbd-8f4d-c356d1581b18
+
+	/// Total Quantity Bars_Table color; HighPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure Bars_Table_TotalQuantity_HighPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#C8E6C9", "#FFCDD2")
+		displayFolder: CSX Formatting
+		lineageTag: 09c3a967-8a34-4b10-8cbd-b6cfa00bff2f
+
+	/// Total Quantity Bars_Table color; LowPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure Bars_Table_TotalQuantity_LowPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#FFCDD2", "#C8E6C9")
+		displayFolder: CSX Formatting
+		lineageTag: 6882ab90-8ef2-4e56-bfbe-7aee268627d2
+
+	/// Total Quantity Bars_Chart color; HighPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure Bars_Chart_TotalQuantity_HighPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#90A4AE", _value > 0, "#2E7D32", "#C62828")
+		displayFolder: CSX Formatting
+		lineageTag: a46e9737-027f-4fc6-bf48-cab0149b0e2a
+
+	/// Total Quantity Bars_Chart color; LowPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure Bars_Chart_TotalQuantity_LowPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#90A4AE", _value > 0, "#C62828", "#2E7D32")
+		displayFolder: CSX Formatting
+		lineageTag: 72dcc130-1cb1-4d57-8ea2-424afe94f849
+
+	/// Order Count FontColor color; HighPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure FontColor_OrderCount_HighPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#324047", _value > 0, "#18551D", "#A51919")
+		displayFolder: CSX Formatting
+		lineageTag: 95987437-3be3-4a49-9fa5-761ae2a85752
+
+	/// Order Count FontColor color; LowPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure FontColor_OrderCount_LowPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#324047", _value > 0, "#A51919", "#18551D")
+		displayFolder: CSX Formatting
+		lineageTag: deb1a044-bd44-44c2-a16d-7057a22fb658
+
+	/// Order Count CellBG color; HighPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure CellBG_OrderCount_HighPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#C8E6C9", "#FFCDD2")
+		displayFolder: CSX Formatting
+		lineageTag: 2f21bf3f-504f-4e11-a784-ce22414595df
+
+	/// Order Count CellBG color; LowPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure CellBG_OrderCount_LowPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#FFCDD2", "#C8E6C9")
+		displayFolder: CSX Formatting
+		lineageTag: 2f443953-319d-491f-be06-2da403bb7fc7
+
+	/// Order Count Bars_Table color; HighPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure Bars_Table_OrderCount_HighPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#C8E6C9", "#FFCDD2")
+		displayFolder: CSX Formatting
+		lineageTag: a0005d31-73b2-4227-91f0-0f6512570f3f
+
+	/// Order Count Bars_Table color; LowPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure Bars_Table_OrderCount_LowPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#FFCDD2", "#C8E6C9")
+		displayFolder: CSX Formatting
+		lineageTag: e8c24ff0-84e6-4b3d-867e-8d3879e5ee84
+
+	/// Order Count Bars_Chart color; HighPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure Bars_Chart_OrderCount_HighPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#90A4AE", _value > 0, "#2E7D32", "#C62828")
+		displayFolder: CSX Formatting
+		lineageTag: c36e6f50-86db-4d6f-b630-0e6d5698c841
+
+	/// Order Count Bars_Chart color; LowPositive, zero center and zero neutral band. Blanks, zero and totals are neutral; compares raw value to zero, not target performance.
+	measure Bars_Chart_OrderCount_LowPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			    SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#90A4AE", _value > 0, "#C62828", "#2E7D32")
+		displayFolder: CSX Formatting
+		lineageTag: a8fe0677-ae50-47bc-beac-d1ab4aa177ca
+
+	column FactSalesKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: FactSalesKey
+
+	column CustomerKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+	column ProductKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column DateKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column OrderKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: OrderKey
+
+	column StoreKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: StoreKey
+
+	column ChannelKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: ChannelKey
+
+	column ProductName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ProductName
+
+	column ProductCategory
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ProductCategory
+
+	column ChannelName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ChannelName
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	column Quantity
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column UnitPrice
+		dataType: double
+		summarizeBy: none
+		sourceColumn: UnitPrice
+
+	column SalesAmount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: SalesAmount
+
+	column TaxAmount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: TaxAmount
+
+	column TotalAmount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: TotalAmount
+
+	column SalesBeforeTax
+		dataType: double
+		summarizeBy: none
+		sourceColumn: SalesBeforeTax
+
+	column CalculatedLineAmount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: CalculatedLineAmount
+
+	column LineAmountVariance
+		dataType: double
+		summarizeBy: none
+		sourceColumn: LineAmountVariance
+
+	partition 'Sales Detail' = entity
+		mode: directLake
+		source
+			entityName: ss_sales_detail
+			schemaName: poc_gold
+			expressionSource: DL_Training
+

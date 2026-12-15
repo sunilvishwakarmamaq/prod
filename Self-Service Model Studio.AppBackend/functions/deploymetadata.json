@@ -1,0 +1,655 @@
+{
+  "runtime": "TypeScript",
+  "functionsMetadata": [
+    {
+      "name": "readWorkspaceInventory",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "readWorkspaceInventory"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<{ workspace: { id: string; name: string }; reports: { id: string; name: string; type: 'Report' | 'SemanticModel' }[]; semanticModels: { id: string; name: string; type: 'Report' | 'SemanticModel' }[] }>",
+        "fabricFunctionParameters": [
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric>",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func('readWorkspaceInventory', async (ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric>): Promise<{ workspace: { id: string; name: string }; reports: { id: string; name: string; type: 'Report' | 'SemanticModel' }[]; semanticModels: { id: string; name: string; type: 'Report' | 'SemanticModel' }[] }> => safe(() => service(ctx).inventory()), [])",
+      "capabilities": []
+    },
+    {
+      "name": "readCopyDestinations",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "readCopyDestinations"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<{ id: string; name: string }[]>",
+        "fabricFunctionParameters": [
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric>",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func('readCopyDestinations', async (ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric>): Promise<{ id: string; name: string }[]> => safe(() => service(ctx).destinations()), [])",
+      "capabilities": []
+    },
+    {
+      "name": "copyWorkspaceItem",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "copyWorkspaceItem"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<{ id: string; name: string; type: 'Report' | 'SemanticModel'; workspaceId: string; editUrl: string }>",
+        "fabricFunctionParameters": [
+          {
+            "name": "itemId",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "type",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "targetWorkspaceId",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "name",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric>",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func('copyWorkspaceItem', async (itemId: string, type: string, targetWorkspaceId: string, name: string, ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric>): Promise<{ id: string; name: string; type: 'Report' | 'SemanticModel'; workspaceId: string; editUrl: string }> => safe(() => service(ctx).copy(itemId, type, targetWorkspaceId, name)), [])",
+      "capabilities": []
+    },
+    {
+      "name": "readReportConnections",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "readReportConnections"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<{ reportId: string; semanticModelId: string }[]>",
+        "fabricFunctionParameters": [
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric>",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func('readReportConnections', async (ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric>): Promise<{ reportId: string; semanticModelId: string }[]> => safe(() => service(ctx).connections()), [])",
+      "capabilities": []
+    },
+    {
+      "name": "readModelMetadata",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "readModelMetadata"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<{\n  modelId: string; modelName: string; status: 'ready' | 'unavailable'; indexedAt: string; error: string;\n  fields: { table: string; name: string; kind: 'Column' | 'Measure'; description: string; dataType: string; hidden: boolean }[];\n}>",
+        "fabricFunctionParameters": [
+          {
+            "name": "modelId",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "refresh",
+            "dataType": "boolean",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric>",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func('readModelMetadata', async (modelId: string, refresh: boolean, ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric>): Promise<{\n  modelId: string; modelName: string; status: 'ready' | 'unavailable'; indexedAt: string; error: string;\n  fields: { table: string; name: string; kind: 'Column' | 'Measure'; description: string; dataType: string; hidden: boolean }[];\n}> => safe(() => createMetadataSearchService(service(ctx), { id: ctx.user.id, email: ctx.getClaims().email ?? '' }).read(modelId, refresh)), [])",
+      "capabilities": []
+    },
+    {
+      "name": "incubateWorkspace",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "incubateWorkspace"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<{ status: 'complete' | 'partial'; report: { id: string; name: string; type: 'Report' | 'SemanticModel'; workspaceId: string; editUrl: string } | null; model: { id: string; name: string; type: 'Report' | 'SemanticModel'; workspaceId: string; editUrl: string } | null; error: string; bindingVerified: boolean }>",
+        "fabricFunctionParameters": [
+          {
+            "name": "reportId",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "modelId",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "targetWorkspaceId",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "reportName",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "modelName",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "mode",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric>",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func('incubateWorkspace', async (reportId: string, modelId: string, targetWorkspaceId: string, reportName: string, modelName: string, mode: string, ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric>): Promise<{ status: 'complete' | 'partial'; report: { id: string; name: string; type: 'Report' | 'SemanticModel'; workspaceId: string; editUrl: string } | null; model: { id: string; name: string; type: 'Report' | 'SemanticModel'; workspaceId: string; editUrl: string } | null; error: string; bindingVerified: boolean }> => safe(() => service(ctx).incubate(reportId, modelId, targetWorkspaceId, reportName, modelName, mode)), [])",
+      "capabilities": []
+    },
+    {
+      "name": "incubateTrackedWorkspace",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "incubateTrackedWorkspace"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<{ status: 'complete' | 'partial'; report: { id: string; name: string; type: 'Report' | 'SemanticModel'; workspaceId: string; editUrl: string } | null; model: { id: string; name: string; type: 'Report' | 'SemanticModel'; workspaceId: string; editUrl: string } | null; error: string; bindingVerified: boolean }>",
+        "fabricFunctionParameters": [
+          {
+            "name": "reportId",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "modelId",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "targetWorkspaceId",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "reportName",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "modelName",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "mode",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "operationId",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric> & WithSql",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func('incubateTrackedWorkspace', async (reportId: string, modelId: string, targetWorkspaceId: string, reportName: string, modelName: string, mode: string, operationId: string, ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric> & WithSql): Promise<{ status: 'complete' | 'partial'; report: { id: string; name: string; type: 'Report' | 'SemanticModel'; workspaceId: string; editUrl: string } | null; model: { id: string; name: string; type: 'Report' | 'SemanticModel'; workspaceId: string; editUrl: string } | null; error: string; bindingVerified: boolean }> => safe(() => reviews(ctx).incubate(operationId, reportId, modelId, targetWorkspaceId, reportName, modelName, mode)), [])",
+      "capabilities": [
+        "sql"
+      ]
+    },
+    {
+      "name": "readStudioReviewState",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "readStudioReviewState"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<{\n  currentUserId: string; currentUserEmail: string; canManageOwners: boolean;\n  works: {\n    id: string; editorId: string; editorEmail: string; reviewerEmail: string;\n    sourceReportId: string; sourceModelId: string; sourceReportName: string; sourceModelName: string;\n    targetWorkspaceId: string; targetWorkspaceName: string; mode: string; status: string;\n    reportId: string; reportName: string; modelId: string; modelName: string; bindingVerified: boolean;\n    error: string; summary: string; reviewComment: string; revision: number; createdAt: string; updatedAt: string;\n  }[];\n  owners: { id: string; pairKey: string; sourceReportId: string; sourceModelId: string; ownerEmail: string; updatedBy: string; updatedAt: string }[];\n}>",
+        "fabricFunctionParameters": [
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric> & WithSql",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func('readStudioReviewState', async (ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric> & WithSql): Promise<{\n  currentUserId: string; currentUserEmail: string; canManageOwners: boolean;\n  works: {\n    id: string; editorId: string; editorEmail: string; reviewerEmail: string;\n    sourceReportId: string; sourceModelId: string; sourceReportName: string; sourceModelName: string;\n    targetWorkspaceId: string; targetWorkspaceName: string; mode: string; status: string;\n    reportId: string; reportName: string; modelId: string; modelName: string; bindingVerified: boolean;\n    error: string; summary: string; reviewComment: string; revision: number; createdAt: string; updatedAt: string;\n  }[];\n  owners: { id: string; pairKey: string; sourceReportId: string; sourceModelId: string; ownerEmail: string; updatedBy: string; updatedAt: string }[];\n}> => safe(() => reviews(ctx).state()), [])",
+      "capabilities": [
+        "sql"
+      ]
+    },
+    {
+      "name": "readStudioReviewOwner",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "readStudioReviewOwner"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<{ email: string; source: string }>",
+        "fabricFunctionParameters": [
+          {
+            "name": "workId",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric> & WithSql",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func('readStudioReviewOwner', async (workId: string, ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric> & WithSql): Promise<{ email: string; source: string }> => safe(() => reviews(ctx).reviewer(workId)), [])",
+      "capabilities": [
+        "sql"
+      ]
+    },
+    {
+      "name": "submitStudioReview",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "submitStudioReview"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<void>",
+        "fabricFunctionParameters": [
+          {
+            "name": "workId",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "revision",
+            "dataType": "number",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "summary",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric> & WithSql",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func('submitStudioReview', async (workId: string, revision: number, summary: string, ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric> & WithSql): Promise<void> => safe(() => reviews(ctx).submit(workId, revision, summary)), [])",
+      "capabilities": [
+        "sql"
+      ]
+    },
+    {
+      "name": "decideStudioReview",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "decideStudioReview"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<void>",
+        "fabricFunctionParameters": [
+          {
+            "name": "workId",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "revision",
+            "dataType": "number",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "decision",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "comment",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric> & WithSql",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func('decideStudioReview', async (workId: string, revision: number, decision: string, comment: string, ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric> & WithSql): Promise<void> => safe(() => reviews(ctx).decide(workId, revision, decision, comment)), [])",
+      "capabilities": [
+        "sql"
+      ]
+    },
+    {
+      "name": "readStudioReviewHistory",
+      "scriptFile": "src\\function_app.ts",
+      "bindings": [
+        {
+          "name": "req",
+          "type": "httpTrigger",
+          "direction": "in",
+          "authLevel": "anonymous",
+          "methods": [
+            "post"
+          ],
+          "route": "readStudioReviewHistory"
+        },
+        {
+          "name": "$return",
+          "type": "http",
+          "direction": "out"
+        },
+        {
+          "name": "__generic_Fabric",
+          "direction": "in",
+          "type": "FabricItem",
+          "alias": "",
+          "audienceType": "Fabric"
+        }
+      ],
+      "fabricProperties": {
+        "fabricMetadataSchemaVersion": "1.0",
+        "fabricFunctionReturnType": "Promise<{ id: string; workId: string; editorId: string; reviewerEmail: string; actorEmail: string; action: string; note: string; revision: number; createdAt: string }[]>",
+        "fabricFunctionParameters": [
+          {
+            "name": "workId",
+            "dataType": "string",
+            "hasDefaultValue": false
+          },
+          {
+            "name": "ctx",
+            "dataType": "RayfinContext<UniversalAppSchema, AudienceType.Fabric> & WithSql",
+            "hasDefaultValue": false
+          }
+        ]
+      },
+      "functionCode": "udf.func('readStudioReviewHistory', async (workId: string, ctx: RayfinContext<UniversalAppSchema, AudienceType.Fabric> & WithSql): Promise<{ id: string; workId: string; editorId: string; reviewerEmail: string; actorEmail: string; action: string; note: string; revision: number; createdAt: string }[]> => safe(() => reviews(ctx).history(workId)), [])",
+      "capabilities": [
+        "sql"
+      ]
+    }
+  ],
+  "packageVersions": {
+    "@microsoft/fabric-user-data-functions": "2.1.0"
+  },
+  "workerCapabilities": [
+    "secrets-endpoint"
+  ]
+}

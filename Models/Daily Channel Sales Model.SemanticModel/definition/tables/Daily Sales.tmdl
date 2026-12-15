@@ -1,0 +1,69 @@
+table 'Daily Sales'
+
+	measure 'Row Count' = COUNTROWS('Daily Sales')
+		formatString: #,##0.00
+
+	measure 'Total Value' = SUM('Daily Sales'[SalesAmount])
+		formatString: #,##0.00
+
+	measure 'Total Quantity' = SUM('Daily Sales'[TotalQuantity])
+		formatString: #,##0.00
+
+	column FullDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: FullDate
+
+	column YearMonth
+		dataType: string
+		summarizeBy: none
+		sourceColumn: YearMonth
+
+	column ChannelName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ChannelName
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	column SalesLineCount
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: SalesLineCount
+
+	column TotalQuantity
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: TotalQuantity
+
+	column SalesAmount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: SalesAmount
+
+	column TaxAmount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: TaxAmount
+
+	column TotalAmount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: TotalAmount
+
+	column EffectiveTaxRate
+		dataType: double
+		summarizeBy: none
+		sourceColumn: EffectiveTaxRate
+
+	partition 'Daily Sales' = entity
+		mode: directLake
+		source
+			entityName: ss_daily_channel_sales
+			schemaName: poc_gold
+			expressionSource: DL_Training
+

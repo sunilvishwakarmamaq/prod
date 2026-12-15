@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "Prepare Sales Detail",
+    "description": "Enrich sales lines with product, channel and region; calculate amounts without altering source tables."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "bea10f85-6d7d-ae56-4650-fd0741667989"
+  }
+}

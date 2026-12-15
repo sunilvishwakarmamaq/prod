@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "Calculate Product Performance",
+    "description": "Aggregate product performance and calculate revenue per unit with divide-by-zero handling."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "279a3186-f85b-8dd7-4a09-afd76dafde97"
+  }
+}

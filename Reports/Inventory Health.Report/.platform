@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Inventory Health"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f4cd00ba-dcae-95be-4f45-deccc1538ce8"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "Assess Inventory Health",
+    "description": "Calculate available stock and inventory value; flag replenishment using the existing reorder level."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8872acae-77a2-bf5c-4c6d-9a3064e87be6"
+  }
+}

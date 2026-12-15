@@ -1,0 +1,259 @@
+table 'Sales Detail'
+
+	measure 'Row Count' = COUNTROWS('Sales Detail')
+		formatString: #,##0.00
+
+	measure 'Total Value' = SUM('Sales Detail'[SalesAmount])
+		formatString: #,##0.00
+
+	measure 'Total Quantity' = SUM('Sales Detail'[Quantity])
+		formatString: #,##0.00
+
+	measure 'Order Count' = DISTINCTCOUNTNOBLANK('Sales Detail'[OrderKey])
+
+	measure FontColor_TotalValue_HighPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#324047", _value > 0, "#18551D", "#A51919")
+
+	measure FontColor_TotalValue_LowPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#324047", _value > 0, "#A51919", "#18551D")
+
+	measure CellBG_TotalValue_HighPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#C8E6C9", "#FFCDD2")
+
+	measure CellBG_TotalValue_LowPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#FFCDD2", "#C8E6C9")
+
+	measure Bars_Table_TotalValue_HighPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#C8E6C9", "#FFCDD2")
+
+	measure Bars_Table_TotalValue_LowPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#FFCDD2", "#C8E6C9")
+
+	measure Bars_Chart_TotalValue_HighPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#90A4AE", _value > 0, "#2E7D32", "#C62828")
+
+	measure Bars_Chart_TotalValue_LowPositive =
+			VAR _value = [Total Value]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#90A4AE", _value > 0, "#C62828", "#2E7D32")
+
+	measure FontColor_TotalQuantity_HighPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#324047", _value > 0, "#18551D", "#A51919")
+
+	measure FontColor_TotalQuantity_LowPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#324047", _value > 0, "#A51919", "#18551D")
+
+	measure CellBG_TotalQuantity_HighPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#C8E6C9", "#FFCDD2")
+
+	measure CellBG_TotalQuantity_LowPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#FFCDD2", "#C8E6C9")
+
+	measure Bars_Table_TotalQuantity_HighPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#C8E6C9", "#FFCDD2")
+
+	measure Bars_Table_TotalQuantity_LowPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#FFCDD2", "#C8E6C9")
+
+	measure Bars_Chart_TotalQuantity_HighPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#90A4AE", _value > 0, "#2E7D32", "#C62828")
+
+	measure Bars_Chart_TotalQuantity_LowPositive =
+			VAR _value = [Total Quantity]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#90A4AE", _value > 0, "#C62828", "#2E7D32")
+
+	measure FontColor_OrderCount_HighPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#324047", _value > 0, "#18551D", "#A51919")
+
+	measure FontColor_OrderCount_LowPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#324047", _value > 0, "#A51919", "#18551D")
+
+	measure CellBG_OrderCount_HighPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#C8E6C9", "#FFCDD2")
+
+	measure CellBG_OrderCount_LowPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#FFCDD2", "#C8E6C9")
+
+	measure Bars_Table_OrderCount_HighPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#C8E6C9", "#FFCDD2")
+
+	measure Bars_Table_OrderCount_LowPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#CFD8DC", _value > 0, "#FFCDD2", "#C8E6C9")
+
+	measure Bars_Chart_OrderCount_HighPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#90A4AE", _value > 0, "#2E7D32", "#C62828")
+
+	measure Bars_Chart_OrderCount_LowPositive =
+			VAR _value = [Order Count]
+			VAR _isDetail = ISINSCOPE('Sales Detail'[ProductName]) || ISINSCOPE('Sales Detail'[ProductCategory])
+			RETURN
+			 SWITCH(TRUE(), NOT _isDetail || ISBLANK(_value) || _value = 0, "#90A4AE", _value > 0, "#C62828", "#2E7D32")
+
+	column FactSalesKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: FactSalesKey
+
+	column CustomerKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+	column ProductKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column DateKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column OrderKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: OrderKey
+
+	column StoreKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: StoreKey
+
+	column ChannelKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: ChannelKey
+
+	column ProductName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ProductName
+
+	column ProductCategory
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ProductCategory
+
+	column ChannelName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ChannelName
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	column Quantity
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Quantity
+
+	column UnitPrice
+		dataType: double
+		summarizeBy: none
+		sourceColumn: UnitPrice
+
+	column SalesAmount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: SalesAmount
+
+	column TaxAmount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: TaxAmount
+
+	column TotalAmount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: TotalAmount
+
+	column SalesBeforeTax
+		dataType: double
+		summarizeBy: none
+		sourceColumn: SalesBeforeTax
+
+	column CalculatedLineAmount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: CalculatedLineAmount
+
+	column LineAmountVariance
+		dataType: double
+		summarizeBy: none
+		sourceColumn: LineAmountVariance
+
+	partition 'Sales Detail' = entity
+		mode: directLake
+		source
+			entityName: ss_sales_detail
+			schemaName: poc_gold
+			expressionSource: DL_Training
+

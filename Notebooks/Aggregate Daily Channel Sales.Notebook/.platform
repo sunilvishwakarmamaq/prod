@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "Aggregate Daily Channel Sales",
+    "description": "Aggregate sales, quantity and tax by date, channel and region; derive an effective tax rate."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "73ee3529-7663-8fb4-426a-e011234f1021"
+  }
+}

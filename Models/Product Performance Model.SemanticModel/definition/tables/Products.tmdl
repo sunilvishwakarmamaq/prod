@@ -1,0 +1,68 @@
+table Products
+
+	measure 'Row Count' = COUNTROWS('Products')
+		formatString: #,##0.00
+
+	measure 'Total Value' = SUM('Products'[SalesAmount])
+		formatString: #,##0.00
+
+	measure 'Total Quantity' = SUM('Products'[TotalQuantity])
+		formatString: #,##0.00
+
+	column ProductKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column ProductName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ProductName
+
+	column ProductCategory
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ProductCategory
+
+	column OrderCount
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: OrderCount
+
+	column SalesLineCount
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: SalesLineCount
+
+	column TotalQuantity
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: TotalQuantity
+
+	column SalesAmount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: SalesAmount
+
+	column TaxAmount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: TaxAmount
+
+	column TotalAmount
+		dataType: double
+		summarizeBy: none
+		sourceColumn: TotalAmount
+
+	column RevenuePerUnit
+		dataType: double
+		summarizeBy: none
+		sourceColumn: RevenuePerUnit
+
+	partition Products = entity
+		mode: directLake
+		source
+			entityName: ss_product_performance
+			schemaName: poc_gold
+			expressionSource: DL_Training
+

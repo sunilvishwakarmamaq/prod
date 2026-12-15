@@ -1,0 +1,2 @@
+expression DL_Training = AzureStorage.DataLake("https://msit-onelake.dfs.fabric.microsoft.com/f1968eb1-c6f9-48fe-96a7-05f3e7c9eca0/c701c810-3832-4a28-8b1a-4a257557e8d4", [HierarchicalNavigation=true])
+

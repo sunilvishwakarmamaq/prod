@@ -1,0 +1,301 @@
+{
+  "$schema": "https://github.com/Azure/data-api-builder/releases/latest/download/dab.draft.schema.json",
+  "entities": {
+    "StudioOwner": {
+      "source": "StudioOwners",
+      "permissions": [
+        {
+          "role": "authenticated",
+          "actions": [
+            "read"
+          ]
+        }
+      ],
+      "x-schema": {
+        "fields": {
+          "id": {
+            "dbType": "UNIQUEIDENTIFIER",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "pairKey": {
+            "dbType": "NVARCHAR(80)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "sourceReportId": {
+            "dbType": "NVARCHAR(36)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "sourceModelId": {
+            "dbType": "NVARCHAR(36)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "ownerEmail": {
+            "dbType": "NVARCHAR(320)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "updatedBy": {
+            "dbType": "NVARCHAR(320)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "updatedAt": {
+            "dbType": "DATETIME2",
+            "nullable": false,
+            "defaultValue": null
+          }
+        },
+        "constraints": {
+          "primaryKey": {
+            "name": "PK_StudioOwners",
+            "columns": [
+              "id"
+            ]
+          },
+          "foreignKeys": [],
+          "checkConstraints": [],
+          "uniqueConstraints": [
+            {
+              "name": "UQ_StudioOwners_pairKey",
+              "columns": [
+                "pairKey"
+              ]
+            }
+          ]
+        }
+      },
+      "relationships": null,
+      "mappings": null
+    },
+    "StudioReviewEvent": {
+      "source": "StudioReviewEvents",
+      "permissions": [
+        {
+          "role": "authenticated",
+          "actions": [
+            {
+              "action": "read",
+              "policy": {
+                "database": "(@claims.sub eq @item.editorId) or (@claims.email eq @item.reviewerEmail)"
+              }
+            }
+          ]
+        }
+      ],
+      "x-schema": {
+        "fields": {
+          "id": {
+            "dbType": "UNIQUEIDENTIFIER",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "workId": {
+            "dbType": "UNIQUEIDENTIFIER",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "editorId": {
+            "dbType": "NVARCHAR(200)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "reviewerEmail": {
+            "dbType": "NVARCHAR(320)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "actorEmail": {
+            "dbType": "NVARCHAR(320)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "action": {
+            "dbType": "NVARCHAR(30)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "note": {
+            "dbType": "NVARCHAR(2000)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "revision": {
+            "dbType": "INT",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "createdAt": {
+            "dbType": "DATETIME2",
+            "nullable": false,
+            "defaultValue": null
+          }
+        },
+        "constraints": {
+          "primaryKey": {
+            "name": "PK_StudioReviewEvents",
+            "columns": [
+              "id"
+            ]
+          },
+          "foreignKeys": [],
+          "checkConstraints": [],
+          "uniqueConstraints": []
+        }
+      },
+      "relationships": null,
+      "mappings": null
+    },
+    "StudioWork": {
+      "source": "StudioWorks",
+      "permissions": [
+        {
+          "role": "authenticated",
+          "actions": [
+            {
+              "action": "read",
+              "policy": {
+                "database": "(@claims.sub eq @item.editorId) or (@claims.email eq @item.reviewerEmail)"
+              }
+            }
+          ]
+        }
+      ],
+      "x-schema": {
+        "fields": {
+          "id": {
+            "dbType": "UNIQUEIDENTIFIER",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "editorId": {
+            "dbType": "NVARCHAR(200)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "editorEmail": {
+            "dbType": "NVARCHAR(320)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "reviewerEmail": {
+            "dbType": "NVARCHAR(320)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "sourceReportId": {
+            "dbType": "NVARCHAR(36)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "sourceModelId": {
+            "dbType": "NVARCHAR(36)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "sourceReportName": {
+            "dbType": "NVARCHAR(200)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "sourceModelName": {
+            "dbType": "NVARCHAR(200)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "targetWorkspaceId": {
+            "dbType": "NVARCHAR(36)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "targetWorkspaceName": {
+            "dbType": "NVARCHAR(200)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "mode": {
+            "dbType": "NVARCHAR(30)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "status": {
+            "dbType": "NVARCHAR(30)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "reportId": {
+            "dbType": "NVARCHAR(36)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "reportName": {
+            "dbType": "NVARCHAR(200)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "modelId": {
+            "dbType": "NVARCHAR(36)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "modelName": {
+            "dbType": "NVARCHAR(200)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "bindingVerified": {
+            "dbType": "BIT",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "error": {
+            "dbType": "NVARCHAR(2000)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "summary": {
+            "dbType": "NVARCHAR(2000)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "reviewComment": {
+            "dbType": "NVARCHAR(2000)",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "revision": {
+            "dbType": "INT",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "createdAt": {
+            "dbType": "DATETIME2",
+            "nullable": false,
+            "defaultValue": null
+          },
+          "updatedAt": {
+            "dbType": "DATETIME2",
+            "nullable": false,
+            "defaultValue": null
+          }
+        },
+        "constraints": {
+          "primaryKey": {
+            "name": "PK_StudioWorks",
+            "columns": [
+              "id"
+            ]
+          },
+          "foreignKeys": [],
+          "checkConstraints": [],
+          "uniqueConstraints": []
+        }
+      },
+      "relationships": null,
+      "mappings": null
+    }
+  }
+}

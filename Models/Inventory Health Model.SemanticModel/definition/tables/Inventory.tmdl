@@ -1,0 +1,99 @@
+table Inventory
+
+	measure 'Row Count' = COUNTROWS('Inventory')
+		formatString: #,##0.00
+
+	measure 'Total Value' = SUM('Inventory'[CalculatedInventoryValue])
+		formatString: #,##0.00
+
+	measure 'Total Quantity' = SUM('Inventory'[AvailableQuantity])
+		formatString: #,##0.00
+
+	column DateKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column FullDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: FullDate
+
+	column ProductKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column ProductName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ProductName
+
+	column ProductCategory
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ProductCategory
+
+	column StoreKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: StoreKey
+
+	column StoreName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: StoreName
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	column OnHandQty
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: OnHandQty
+
+	column ReservedQty
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: ReservedQty
+
+	column OnOrderQty
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: OnOrderQty
+
+	column ReorderLevel
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: ReorderLevel
+
+	column UnitCost
+		dataType: double
+		summarizeBy: none
+		sourceColumn: UnitCost
+
+	column AvailableQuantity
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: AvailableQuantity
+
+	column CalculatedInventoryValue
+		dataType: double
+		summarizeBy: none
+		sourceColumn: CalculatedInventoryValue
+
+	column ReorderStatus
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ReorderStatus
+
+	partition Inventory = entity
+		mode: directLake
+		source
+			entityName: ss_inventory_health
+			schemaName: poc_gold
+			expressionSource: DL_Training
+

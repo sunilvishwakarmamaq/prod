@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "AppBackend",
+    "displayName": "Self-Service Model Studio"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b70375fa-b01b-91f7-4f45-c460c49f8fb5"
+  }
+}

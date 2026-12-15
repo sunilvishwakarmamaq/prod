@@ -1,0 +1,63 @@
+table Orders
+
+	measure 'Row Count' = COUNTROWS('Orders')
+		formatString: #,##0.00
+
+	measure 'Total Value' = SUM('Orders'[TotalAmount])
+		formatString: #,##0.00
+
+	measure 'Total Quantity' = SUM('Orders'[TotalQuantity])
+		formatString: #,##0.00
+
+	column OrderKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: OrderKey
+
+	column CustomerKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+	column OrderDateKey
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: OrderDateKey
+
+	column LineCount
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: LineCount
+
+	column DistinctProductCount
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: DistinctProductCount
+
+	column TotalQuantity
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: TotalQuantity
+
+	column SalesAmount
+		dataType: decimal
+		summarizeBy: none
+		sourceColumn: SalesAmount
+
+	column TaxAmount
+		dataType: decimal
+		summarizeBy: none
+		sourceColumn: TaxAmount
+
+	column TotalAmount
+		dataType: decimal
+		summarizeBy: none
+		sourceColumn: TotalAmount
+
+	partition Orders = entity
+		mode: directLake
+		source
+			entityName: fact_order_summary
+			schemaName: dbo
+			expressionSource: DL_Training
+
