@@ -30,11 +30,18 @@ concurrency:
   group: fabric-promotion-dev
   cancel-in-progress: false
 
+env:
+  SOURCE_WORKSPACE_ID: f1968eb1-c6f9-48fe-96a7-05f3e7c9eca0
+
 jobs:
   extract-validate-merge:
     if: github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      dev_sha: ${{ steps.dev_merge.outputs.sha }}
+      release_pr: ${{ steps.release.outputs.pr_url }}
+      request_id: ${{ steps.request.outputs.request_id }}
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -91,12 +98,13 @@ jobs:
           git push --set-upstream origin "$branch"
           sha="$(git rev-parse HEAD)"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "request_id=$REQUEST_ID" >> "$GITHUB_OUTPUT"
           gh api --method POST "repos/$GH_REPO/statuses/$sha" \
             -f state=pending -f context=fabric-promotion/validation \
             -f description="Running deterministic Fabric validation"
           pr_url="$(gh pr create --repo "$GH_REPO" --base dev --head "$branch" \
             --title "Fabric promotion $REQUEST_ID" \
-            --body "Workflow-owned request. The validation skill must pass for this exact head before automatic merge into dev. No workspace deployment is performed.")"
+            --body "Workflow-owned request. Validation must pass for this exact head before merge into dev. The release stages then plan Source, merge the pinned dev-to-main PR, and directly deploy these two items.")"
           echo "pr_url=$pr_url" >> "$GITHUB_OUTPUT"
           echo "Promotion PR: $pr_url" >> "$GITHUB_STEP_SUMMARY"
 
@@ -122,6 +130,7 @@ jobs:
           echo "Fabric validation: $state" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Merge only the validated PR head into dev
+        id: dev_merge
         env:
           PR_URL: ${{ steps.request.outputs.pr_url }}
           PR_SHA: ${{ steps.request.outputs.sha }}
@@ -131,13 +140,118 @@ jobs:
             exit 1
           fi
           gh pr merge "$PR_URL" --repo "$GH_REPO" --merge --match-head-commit "$PR_SHA"
+          sha="$(gh pr view "$PR_URL" --repo "$GH_REPO" --json mergeCommit --jq '.mergeCommit.oid')"
+          [[ "$(gh api "repos/$GH_REPO/git/ref/heads/dev" --jq '.object.sha')" == "$sha" ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
-      - name: Create or reuse release PR without merging main
+      - name: Create or reuse release PR to main
+        id: release
         run: |
           existing="$(gh pr list --repo "$GH_REPO" --head dev --base main \
-            --state open --json number --jq '.[0].number // empty')"
+            --state open --json url --jq '.[0].url // empty')"
           if [[ -z "$existing" ]]; then
-            gh pr create --repo "$GH_REPO" --base main --head dev \
+            existing="$(gh pr create --repo "$GH_REPO" --base main --head dev \
               --title "Promote dev to main" \
-              --body "Validated changes merged into dev. Review this release PR before merging into main. This workflow does not merge main or deploy to Fabric."
+              --body "This workflow revalidates the exact release head, plans the two target items, merges into main, and deploys their definitions directly to Source using Fabric REST. No workspace Git connection is required.")"
           fi
+          echo "pr_url=$existing" >> "$GITHUB_OUTPUT"
+          echo "Release PR: $existing" >> "$GITHUB_STEP_SUMMARY"
+
+  release-to-main:
+    needs: extract-validate-merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      main_sha: ${{ steps.merge.outputs.sha }}
+      source_plan: ${{ steps.preflight.outputs.plan }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DEV_SHA: ${{ needs.extract-validate-merge.outputs.dev_sha }}
+      RELEASE_PR: ${{ needs.extract-validate-merge.outputs.release_pr }}
+      REQUEST_ID: ${{ needs.extract-validate-merge.outputs.request_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.extract-validate-merge.outputs.dev_sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check release PR identity and revalidate the exact release head
+        run: |
+          [[ "$(gh pr view "$RELEASE_PR" --repo "$GH_REPO" --json baseRefName --jq '.baseRefName')" == "main" ]]
+          [[ "$(gh pr view "$RELEASE_PR" --repo "$GH_REPO" --json headRefName --jq '.headRefName')" == "dev" ]]
+          [[ "$(gh pr view "$RELEASE_PR" --repo "$GH_REPO" --json headRefOid --jq '.headRefOid')" == "$DEV_SHA" ]]
+          gh api --method POST "repos/$GH_REPO/statuses/$DEV_SHA" \
+            -f state=pending -f context=fabric-promotion/validation
+          if python -B scripts/fabric_promotion.py validate \
+            --manifest "promotion-requests/$REQUEST_ID.json" \
+            --skill skills/fabric-promotion-validation/SKILL.md; then
+            gh api --method POST "repos/$GH_REPO/statuses/$DEV_SHA" \
+              -f state=success -f context=fabric-promotion/validation
+          else
+            gh api --method POST "repos/$GH_REPO/statuses/$DEV_SHA" \
+              -f state=failure -f context=fabric-promotion/validation
+            exit 1
+          fi
+
+      - name: Plan direct Source deployment before merging the release
+        id: preflight
+        env:
+          FABRIC_ACCESS_TOKEN: ${{ secrets.FABRIC_ACCESS_TOKEN }}
+        run: |
+          main_sha="$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')"
+          python -B scripts/deploy_fabric_items.py plan \
+            --workspace-id "$SOURCE_WORKSPACE_ID" \
+            --manifest "promotion-requests/$REQUEST_ID.json" \
+            --output "$RUNNER_TEMP/source-plan.json"
+          echo "plan=$(python -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))))' "$RUNNER_TEMP/source-plan.json")" >> "$GITHUB_OUTPUT"
+          echo "main_sha=$main_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Merge the pinned release PR into main
+        id: merge
+        env:
+          EXPECTED_MAIN_SHA: ${{ steps.preflight.outputs.main_sha }}
+        run: |
+          [[ "$(gh api "repos/$GH_REPO/git/ref/heads/dev" --jq '.object.sha')" == "$DEV_SHA" ]]
+          [[ "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')" == "$EXPECTED_MAIN_SHA" ]]
+          gh pr merge "$RELEASE_PR" --repo "$GH_REPO" --merge --match-head-commit "$DEV_SHA"
+          sha="$(gh pr view "$RELEASE_PR" --repo "$GH_REPO" --json mergeCommit --jq '.mergeCommit.oid')"
+          [[ "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')" == "$sha" ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Merged release into main: $sha" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-source:
+    needs: [extract-validate-merge, release-to-main]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      EXPECTED_MAIN_SHA: ${{ needs.release-to-main.outputs.main_sha }}
+      REQUEST_ID: ${{ needs.extract-validate-merge.outputs.request_id }}
+      SOURCE_PLAN_JSON: ${{ needs.release-to-main.outputs.source_plan }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-to-main.outputs.main_sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Deploy merged model and report directly to Source and verify readback
+        env:
+          FABRIC_ACCESS_TOKEN: ${{ secrets.FABRIC_ACCESS_TOKEN }}
+        run: |
+          [[ "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')" == "$EXPECTED_MAIN_SHA" ]]
+          python -c 'import json,os,pathlib; pathlib.Path(os.environ["RUNNER_TEMP"], "source-plan.json").write_text(json.dumps(json.loads(os.environ["SOURCE_PLAN_JSON"])), encoding="utf-8")'
+          python -B scripts/deploy_fabric_items.py deploy \
+            --plan "$RUNNER_TEMP/source-plan.json" \
+            --manifest "promotion-requests/$REQUEST_ID.json"
+          echo "Direct Source deployment and readback verified from main commit $EXPECTED_MAIN_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Explain recovery after a failed Source deployment
+        if: failure()
+        run: |
+          echo "::error::main contains the release, but Source deployment was not fully verified. Fabric writes are not transactional. Inspect completed item IDs and any partial updates before retrying; refresh the token if needed."
