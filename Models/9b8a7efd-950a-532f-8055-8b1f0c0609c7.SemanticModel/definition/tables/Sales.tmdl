@@ -1,0 +1,40 @@
+table Sales
+	lineageTag: 6c995de5-3c6c-4fb7-8463-9968331bd423
+
+	measure 'Total Sales' = SUM('Sales'[Amount])
+		formatString: $#,0.00
+		lineageTag: b7b9d077-d7d9-4816-bbfa-901d0294f4b2
+
+	measure 'Order Count' = COUNTROWS('Sales')
+		formatString: #,0
+		lineageTag: 0fa8ad68-ef5b-448f-8e3e-6608eca274b6
+
+	column Product
+		dataType: string
+		isNullable: false
+		lineageTag: 5ea57869-5dc5-4178-a9b2-4e975c26925c
+		sourceColumn: Product
+
+	column Category
+		dataType: string
+		isNullable: false
+		lineageTag: 487776ae-e985-4a49-b7ef-d97ac10684de
+		sourceColumn: Category
+
+	column Amount
+		dataType: decimal
+		isNullable: false
+		lineageTag: adbd0d8a-ca8c-4012-ae26-cc76b26e639a
+		summarizeBy: sum
+		sourceColumn: Amount
+
+	column OrderDate
+		dataType: dateTime
+		isNullable: false
+		lineageTag: a2588b67-b823-4175-8662-dd326bb6ca63
+		sourceColumn: OrderDate
+
+	partition Sales = m
+		mode: import
+		source = let Source = #table(type table [Product = text, Category = text, Amount = number, OrderDate = date], {{"Laptop", "Electronics", 1200, #date(2026, 1, 5)}, {"Headphones", "Electronics", 180, #date(2026, 1, 12)}, {"Desk", "Furniture", 450, #date(2026, 2, 3)}, {"Chair", "Furniture", 320, #date(2026, 2, 18)}, {"Monitor", "Electronics", 600, #date(2026, 3, 7)}, {"Lamp", "Furniture", 90, #date(2026, 3, 20)}}) in Source
+
