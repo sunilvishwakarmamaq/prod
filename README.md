@@ -4,9 +4,11 @@ Production branch for the prod workspace.
 
 ## Workflow-owned report/model promotion
 
-The promotion automation lives on `dev`. Before dispatching, an administrator
-must make `dev` the default branch so GitHub registers its `workflow_dispatch`
-workflow. No duplicate workflow is installed on `main`.
+The promotion scripts, validation skill, and active workflow live on `dev`.
+The dispatch workflow YAML is also registered on default branch `main`, as
+required by GitHub. No default-branch change is needed. Always dispatch with
+`ref: dev`; the job deliberately skips runs against `main` or any other ref.
+Registering the YAML on `main` does not deploy or change Fabric items.
 
 Run **Extract Fabric definitions and open PR** against `dev` with:
 
@@ -54,7 +56,9 @@ These are structural checks, not full PBIR/TMDL compilation, DAX or refresh test
 
 ## One-time setup and dispatch
 
-- An administrator must set the default branch to `dev`.
+- Keep `main` as the default branch and retain the dispatch workflow YAML on
+  both `main` and `dev`. Select `dev` when manually running it; Rayfin must send
+  `ref: dev`. Keep the registered YAML aligned when changing workflow inputs.
 - Store a fresh delegated Fabric token as the Actions repository secret
   `FABRIC_ACCESS_TOKEN`. Secrets do not transfer from another repository and
   short-lived tokens expire; never put the token in source, inputs, or logs.
