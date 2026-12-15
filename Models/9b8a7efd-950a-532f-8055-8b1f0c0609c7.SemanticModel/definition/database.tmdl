@@ -1,0 +1,4 @@
+/// Small sample semantic model for Fabric promotion POC
+database
+	compatibilityLevel: 1600
+

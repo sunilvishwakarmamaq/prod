@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "POC Test Sales Report"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "3cd6ca23-8ad5-5264-aa8f-291a92fd28fb"
+  }
+}
