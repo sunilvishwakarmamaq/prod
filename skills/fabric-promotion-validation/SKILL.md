@@ -35,3 +35,8 @@ These are basic structural checks, not a full PBIR schema validator, TMDL
 compiler, refresh test, DAX validator, or deployment test. A pass permits the
 workflow to merge only the exact validated PR head into `dev`. A failed run
 leaves the PR open with a failing commit status.
+
+The same rules run again on the pinned release head before merging into `main`.
+After direct Fabric REST deployment, the workflow checks the target report's
+model binding and reruns the structural rules on read-back definitions. These
+checks do not require a workspace Git connection or configure model refresh.

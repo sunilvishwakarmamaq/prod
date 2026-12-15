@@ -32,10 +32,14 @@ Workspace + report/model IDs
        PASS: merge exact validated head into dev
        FAIL: leave PR open and dev unchanged
   -> create/reuse release PR from dev to main
-  -> STOP: main is not automatically merged or deployed
+  -> revalidate the exact release head and build a read-only Source deployment plan
+  -> merge the pinned release PR into main
+  -> check out that exact main merge commit
+  -> directly deploy the selected semantic model, then report, using Fabric REST
+  -> read definitions back and verify the report binding and structural rules
 ```
 
-Only the workflow creates the request branch. Existing named item folders are
+Only the workflow creates the request branch. Existing named Git item folders are
 reused when their logical IDs match. Other reports, models, notebooks, app
 backends, and lakehouses are not rewritten. A report's Git reference points
 across folders to `../../Models/<model-folder>`.
@@ -64,11 +68,15 @@ These are structural checks, not full PBIR/TMDL compilation, DAX or refresh test
   short-lived tokens expire; never put the token in source, inputs, or logs.
 - The Fabric user needs report/model read-write permissions and delegated scopes
   `Report.ReadWrite.All` and `SemanticModel.ReadWrite.All`, or `Item.ReadWrite.All`.
+  The same user needs Contributor or higher access to the Source workspace to
+  create items. No Source workspace Git connection or Git-update scope is needed.
 - Allow GitHub Actions to create pull requests. The workflow requests contents,
   pull-request, and commit-status write permissions and uses hosted Ubuntu.
 - Merge commits must be enabled. Protect branches and require the
   `fabric-promotion/validation` status where available. Without protection,
   direct pushes or manual merges can bypass the workflow.
+  The workflow never bypasses required reviews or other branch rules; those can
+  block the automatic main merge until their requirements are satisfied.
 
 Rayfin should dispatch:
 
@@ -108,8 +116,43 @@ After production-only changes, merge `main` into `dev` through a reviewed
 operation rather than resetting either branch. Dev normally stays ahead while
 there are unreleased changes.
 
-No Fabric workspace Git connection, workspace synchronization, deployment, or
-notifications are performed by this workflow.
+## Direct Source deployment
+
+Source workspace is configured as
+`f1968eb1-c6f9-48fe-96a7-05f3e7c9eca0` in the workflow. Deployment is implemented
+in [`scripts/deploy_fabric_items.py`](scripts/deploy_fabric_items.py).
+
+- Git integration is not required. The workflow never connects, initializes,
+  or changes the Source workspace Git configuration.
+- Match Source items by unique, case-insensitive display name and item type.
+  Update an existing match; create an item when no match exists. Ambiguous
+  matches fail rather than guess. Renaming a source item can create a new target;
+  this flow does not rename or delete existing target items.
+- The read-only plan checks existing definitions and records their fingerprints.
+  Before writing, the deployment checks that the targets and selected main files
+  still match that plan. This is a concurrency guard, not an atomic lock.
+- Deploy the model first. Rewrite the report's Git `byPath` reference into
+  `byConnection` using the actual target semantic-model ID, then deploy the report.
+- Never send Git `.platform` metadata or unrelated notebooks, apps, lakehouses,
+  reports, or models in deployment requests.
+- Wait for asynchronous API operations. Read definitions back, verify the target
+  report-to-model binding, and rerun structural validation. Page/visual/table
+  counts must match the selected main definitions. This is not a byte-for-byte
+  comparison, full semantic compilation, or interactive report-rendering test.
+
+The three jobs separate promotion, main release, and Source deployment. The main
+merge is already complete if the final deployment job fails. Fabric item updates
+are **not transactional**: the model can update before a report failure. The run
+fails explicitly, reports completed item IDs, and does not roll back or delete
+anything automatically. Inspect partial results before retrying. If a target has
+changed since planning, generate a fresh plan in a new run instead of bypassing
+the concurrency check.
+
+This deploys definitions only. It does not configure data-source credentials,
+gateway/capacity bindings, sensitivity labels for newly created items, model
+refresh, notifications, or workspace Git sync metadata. Verify those separately
+before production use. If Source is Git-connected, REST updates can appear as
+uncommitted workspace changes; do not mix the two deployment modes blindly.
 
 ## Local checks
 

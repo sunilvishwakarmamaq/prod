@@ -53,15 +53,18 @@ class FabricClient:
         self.token = token.strip()
         self.opener = build_opener(NoRedirect())
 
-    def request(self, method, url):
+    def request(self, method, url, body=None):
         parsed = urlparse(url)
         if parsed.scheme != "https" or parsed.netloc != "api.fabric.microsoft.com":
             raise ValueError("Refusing to send the Fabric token to an unexpected host.")
         request = Request(
             url,
-            data=b"" if method == "POST" else None,
+            data=json.dumps(body).encode("utf-8") if body is not None else (b"" if method == "POST" else None),
             method=method,
-            headers={"Authorization": f"Bearer {self.token}"},
+            headers={
+                "Authorization": f"Bearer {self.token}",
+                "Content-Type": "application/json",
+            },
         )
         for attempt in range(4):
             try:
@@ -77,7 +80,7 @@ class FabricClient:
                     continue
                 raise ValueError(
                     f"Fabric HTTP {error.code}; verify token expiry, item IDs, "
-                    "and report/model read-write permissions."
+                    "workspace permissions, and report/model read-write scopes."
                 ) from None
         raise ValueError("Fabric request retry limit exceeded.")
 
@@ -90,30 +93,34 @@ class FabricClient:
             f"{API_ROOT}/workspaces/{workspace_id}/{collection}/{item_id}"
             f"/getDefinition?format={format_name}"
         )
-        status, headers, body = self.request("POST", url)
-        if status == 200:
+        return self.complete_operation(*self.request("POST", url), f"{item_type} extraction")
+
+    def complete_operation(self, status, headers, body, label, fetch_result=True):
+        if status in (200, 201):
             return body
         if status != 202:
-            raise ValueError(f"Unexpected definition response: HTTP {status}")
+            raise ValueError(f"Unexpected {label} response: HTTP {status}")
         operation = headers.get("x-ms-operation-id")
         if not operation:
-            raise ValueError("Fabric accepted extraction without an operation ID.")
+            raise ValueError(f"Fabric accepted {label} without an operation ID.")
         operation_url = f"{API_ROOT}/operations/{guid(operation)}"
         retry_after = max(1, int(headers.get("Retry-After", "5")))
         for _ in range(60):
             time.sleep(retry_after)
             _, poll_headers, progress = self.request("GET", operation_url)
             if progress.get("status") == "Succeeded":
+                if not fetch_result:
+                    return progress
                 status, _, body = self.request("GET", operation_url + "/result")
                 if status != 200:
                     raise ValueError("Fabric operation result was not ready.")
                 return body
             if progress.get("status") in {"Failed", "Canceled", "Cancelled"}:
-                raise ValueError(f"Fabric {item_type} extraction failed or was canceled.")
+                raise ValueError(f"Fabric {label} failed or was canceled.")
             if progress.get("status") not in {"NotStarted", "Running"}:
                 raise ValueError("Fabric returned an unknown operation status.")
             retry_after = max(1, int(poll_headers.get("Retry-After", str(retry_after))))
-        raise ValueError("Timed out waiting for Fabric definition extraction.")
+        raise ValueError(f"Timed out waiting for Fabric {label}.")
 
     def item(self, workspace_id, item_id, item_type):
         status, _, item = self.request(
@@ -127,6 +134,23 @@ class FabricClient:
         ):
             raise ValueError(f"The supplied item is not a named {item_type}.")
         return item
+
+
+def referenced_model_ids(properties):
+    reference = properties.get("datasetReference", {}).get("byConnection", {})
+    linked_ids = {
+        match.lower()
+        for match in re.findall(
+            r"(?:semanticmodelid|initial catalog)\s*=\s*['\"]?"
+            r"([0-9a-fA-F-]{36})(?:['\"]?(?:;|$))",
+            reference.get("connectionString", ""),
+            re.IGNORECASE,
+        )
+    }
+    for key in ("pbiModelDatabaseName", "semanticModelId"):
+        if reference.get(key):
+            linked_ids.add(guid(reference[key]))
+    return linked_ids
 
 
 def decode_parts(response, destination):
@@ -229,21 +253,7 @@ def extract(client, workspace_id, report_id, model_id, request_id, root):
             client, workspace_id, model_id, "SemanticModel", model, model_root
         )
         properties = read_json(report / "definition.pbir")
-        reference = properties.get("datasetReference", {}).get("byConnection", {})
-        connection = reference.get("connectionString", "")
-        linked_ids = {
-            match.lower()
-            for match in re.findall(
-                r"(?:semanticmodelid|initial catalog)\s*=\s*['\"]?"
-                r"([0-9a-fA-F-]{36})(?:['\"]?(?:;|$))",
-                connection,
-                re.IGNORECASE,
-            )
-        }
-        for key in ("pbiModelDatabaseName", "semanticModelId"):
-            if reference.get(key):
-                linked_ids.add(guid(reference[key]))
-        if linked_ids != {model_id}:
+        if referenced_model_ids(properties) != {model_id}:
             raise ValueError(
                 "Cannot verify the report references the selected semantic model; "
                 "refusing to silently rebind it."
