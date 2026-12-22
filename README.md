@@ -161,3 +161,19 @@ No Python dependencies are required:
 ```powershell
 python -B -m unittest discover -s tests -v
 ```
+
+## Fabric promotion audit
+
+The promotion workflow can run deterministic PBIR/TMDL comparison and low-risk
+TMDL corrections before opening the promotion PR. Configuration is in
+`config/fabric_audit_rules.json`; approved correction rules are applied by
+`scripts/fabric_audit.py`.
+
+The audit writes `outputs/fabric-audit.json`, and after corrections
+`outputs/fabric-audit-after-autofix.json`. The workflow uploads these files
+and Playwright results as run artifacts. A blocking audit finding fails the
+workflow and prevents promotion; warnings do not override blocking rules.
+
+Optional report loading uses `live-testing/report-load.spec.js`. Supply
+`report_url` when dispatching the workflow and use an authorized test identity
+or browser storage state that is handled outside source control.
