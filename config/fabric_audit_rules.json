@@ -1,0 +1,26 @@
+{
+  "pbir": {
+    "minimum_report_pages": 1,
+    "maximum_visuals_per_page_exclusive": 10
+  },
+  "tmdl": {
+    "minimum_tables": 1,
+    "measure_display_folder": "CSX Measures"
+  },
+  "corrections": {
+    "approved_tmdl_measure_display_folder": true,
+    "approved_tmdl_missing_description": false,
+    "approved_tmdl_measure_format": false,
+    "approved_pbir_theme": false,
+    "approved_pbir_visual_layout": false
+  },
+  "blocking": [
+    "malformed_definition",
+    "missing_model_binding",
+    "changed_dax",
+    "changed_relationship",
+    "changed_security",
+    "changed_data_type",
+    "changed_filter"
+  ]
+}

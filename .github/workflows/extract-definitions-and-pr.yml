@@ -20,6 +20,16 @@ on:
         required: true
         type: boolean
         default: false
+      report_url:
+        description: Optional authorized Fabric report URL for live Playwright loading checks
+        required: false
+        type: string
+        default: ""
+      live_test_timeout_ms:
+        description: Live report loading timeout in milliseconds
+        required: false
+        type: number
+        default: 120000
 
 permissions:
   contents: write
@@ -86,6 +96,70 @@ jobs:
             --semantic-model-id "$SEMANTIC_MODEL_ITEM_ID" \
             --request-id "$REQUEST_ID"
 
+      - name: Run deterministic PBIR and TMDL audit
+        id: audit
+        continue-on-error: true
+        run: |
+          python -B scripts/fabric_audit.py audit \
+            --baseline-ref HEAD \
+            --manifest "promotion-requests/$REQUEST_ID.json" \
+            --output "outputs/fabric-audit.json"
+
+      - name: Apply approved low-risk TMDL corrections
+        id: autofix
+        continue-on-error: true
+        run: |
+          python -B scripts/fabric_audit.py autofix \
+            --manifest "promotion-requests/$REQUEST_ID.json" \
+            --output "outputs/fabric-autofix.json"
+          python -B scripts/fabric_audit.py audit \
+            --baseline-ref HEAD \
+            --manifest "promotion-requests/$REQUEST_ID.json" \
+            --output "outputs/fabric-audit-after-autofix.json"
+
+      - name: Set up Playwright live loading check
+        if: inputs.report_url != ''
+        working-directory: live-testing
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run Playwright live loading check
+        if: inputs.report_url != ''
+        working-directory: live-testing
+        env:
+          FABRIC_REPORT_URL: ${{ inputs.report_url }}
+          FABRIC_REPORT_TIMEOUT_MS: ${{ inputs.live_test_timeout_ms }}
+        continue-on-error: true
+        run: npx playwright test --reporter=json > ../outputs/playwright-results.json
+
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fabric-promotion-audit-${{ env.REQUEST_ID }}
+          path: |
+            outputs/
+            live-testing/test-results/
+          if-no-files-found: warn
+
+      - name: Enforce deterministic audit gate
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("outputs/fabric-audit-after-autofix.json")
+          if not path.exists():
+              path = Path("outputs/fabric-audit.json")
+          if not path.exists():
+              raise SystemExit("Deterministic audit evidence was not produced")
+          result = json.loads(path.read_text(encoding="utf-8"))
+          if result.get("decision") != "pass":
+              print(f"::error::Deterministic audit failed with {result['counts']['blocking']} blocking findings")
+              raise SystemExit(1)
+          print("Deterministic audit passed")
+          PY
+
       - name: Create request feature branch from dev and open PR
         id: request
         run: |
@@ -93,7 +167,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
-          git add -- Reports/ Models/ "promotion-requests/$REQUEST_ID.json"
+          git add -- Reports/ Models/ promotion-requests/ outputs/
           git commit -m "Promote Fabric items for request $REQUEST_ID"
           git push --set-upstream origin "$branch"
           sha="$(git rev-parse HEAD)"
