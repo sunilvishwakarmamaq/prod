@@ -236,7 +236,16 @@ def prepare_item(client, workspace_id, item_id, item_type, destination, item_roo
     return matches[0] if matches else folder_name
 
 
-def extract(client, workspace_id, report_id, model_id, request_id, root):
+def extract(
+    client,
+    workspace_id,
+    report_id,
+    model_id,
+    request_id,
+    root,
+    baseline_ref=None,
+    candidate_ref=None,
+):
     workspace_id, report_id, model_id = map(guid, (workspace_id, report_id, model_id))
     if not re.fullmatch(r"[0-9]+-[0-9]+", request_id):
         raise ValueError("Request ID must be the workflow run ID and attempt.")
@@ -284,6 +293,8 @@ def extract(client, workspace_id, report_id, model_id, request_id, root):
             "semantic_model_item_id": model_id,
             "report_path": f"Reports/{report_name}",
             "semantic_model_path": f"Models/{model_name}",
+            "baseline_ref": baseline_ref or "main",
+            "candidate_ref": candidate_ref or "",
         },
     )
     return manifest_path
@@ -412,6 +423,8 @@ def main():
     extraction = commands.add_parser("extract")
     for name in ("workspace-id", "report-id", "semantic-model-id", "request-id"):
         extraction.add_argument(f"--{name}", required=True)
+    extraction.add_argument("--baseline-ref", default="main")
+    extraction.add_argument("--candidate-ref", default="")
     validation = commands.add_parser("validate")
     validation.add_argument("--manifest", type=Path, required=True)
     validation.add_argument("--skill", type=Path, default=SKILL_PATH)
@@ -425,6 +438,8 @@ def main():
                 args.semantic_model_id,
                 args.request_id,
                 Path.cwd(),
+                args.baseline_ref,
+                args.candidate_ref,
             )
             print(f"Git-ready definitions extracted; request: {path.name}")
         else:

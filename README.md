@@ -177,3 +177,29 @@ workflow and prevents promotion; warnings do not override blocking rules.
 Optional report loading uses `live-testing/report-load.spec.js`. Supply
 `report_url` when dispatching the workflow and use an authorized test identity
 or browser storage state that is handled outside source control.
+
+## Complete audit evidence
+
+Dispatching from `dev` accepts `production_baseline_ref` and defaults it to
+`main`. The manifest records both baseline and candidate identities. The workflow
+runs:
+
+1. PBIR page, visual, filter, slicer, layout, navigation and binding comparison.
+2. TMDL table, measure/DAX, column/data-type, relationship, role/security,
+   partition and expression comparison.
+3. Supported lineage/dependency extraction and report model-reference evidence.
+4. Optional Playwright report loading with authentication/access classification,
+   elapsed time, console failures and screenshots.
+5. Approved low-risk TMDL metadata corrections, followed by deterministic
+   revalidation.
+6. Copilot skill interpretation when `COPILOT_CLI_COMMAND` is configured.
+7. A consolidated `fabric-assessment.json` payload for Rayfin.
+
+Set repository variable `COPILOT_CLI_COMMAND` only to an authorized Copilot CLI
+invocation. Set repository secret `RAYFIN_CALLBACK_TOKEN` for authenticated
+callback delivery. Supply `rayfin_callback_url` when dispatching the workflow.
+The consolidated payload is always retained as workflow evidence.
+
+CSX standards remain intentionally out of scope. Corrections are limited to
+predefined TMDL display-folder, description and format properties. DAX,
+relationships, filters, data types and security objects are never auto-corrected.

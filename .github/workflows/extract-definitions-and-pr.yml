@@ -30,6 +30,16 @@ on:
         required: false
         type: number
         default: 120000
+      production_baseline_ref:
+        description: Production/Git baseline reference to audit against
+        required: false
+        type: string
+        default: main
+      rayfin_callback_url:
+        description: Optional Rayfin callback URL for the consolidated audit payload
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -74,6 +84,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: dev
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -94,14 +105,17 @@ jobs:
             --workspace-id "$WORKSPACE_ID" \
             --report-id "$REPORT_ITEM_ID" \
             --semantic-model-id "$SEMANTIC_MODEL_ITEM_ID" \
-            --request-id "$REQUEST_ID"
+            --request-id "$REQUEST_ID" \
+            --baseline-ref "${{ inputs.production_baseline_ref }}" \
+            --candidate-ref "$GITHUB_SHA"
 
       - name: Run deterministic PBIR and TMDL audit
         id: audit
         continue-on-error: true
         run: |
           python -B scripts/fabric_audit.py audit \
-            --baseline-ref HEAD \
+            --baseline-ref "${{ inputs.production_baseline_ref }}" \
+            --candidate-ref "$GITHUB_SHA" \
             --manifest "promotion-requests/$REQUEST_ID.json" \
             --output "outputs/fabric-audit.json"
 
@@ -113,15 +127,25 @@ jobs:
             --manifest "promotion-requests/$REQUEST_ID.json" \
             --output "outputs/fabric-autofix.json"
           python -B scripts/fabric_audit.py audit \
-            --baseline-ref HEAD \
+            --baseline-ref "${{ inputs.production_baseline_ref }}" \
+            --candidate-ref "$GITHUB_SHA" \
             --manifest "promotion-requests/$REQUEST_ID.json" \
             --output "outputs/fabric-audit-after-autofix.json"
+
+      - name: Extract supported dependency metadata
+        env:
+          FABRIC_ACCESS_TOKEN: ${{ secrets.FABRIC_ACCESS_TOKEN }}
+        run: |
+          python -B scripts/dependency_audit.py \
+            --workspace-id "${{ inputs.workspace_id }}" \
+            --manifest "promotion-requests/$REQUEST_ID.json" \
+            --output "outputs/dependency-audit.json"
 
       - name: Set up Playwright live loading check
         if: inputs.report_url != ''
         working-directory: live-testing
         run: |
-          npm ci
+          npm install
           npx playwright install --with-deps chromium
 
       - name: Run Playwright live loading check
@@ -132,6 +156,29 @@ jobs:
           FABRIC_REPORT_TIMEOUT_MS: ${{ inputs.live_test_timeout_ms }}
         continue-on-error: true
         run: npx playwright test --reporter=json > ../outputs/playwright-results.json
+
+      - name: Generate consolidated skill assessment
+        env:
+          RAYFIN_CALLBACK_TOKEN: ${{ secrets.RAYFIN_CALLBACK_TOKEN }}
+          COPILOT_CLI_COMMAND: ${{ vars.COPILOT_CLI_COMMAND }}
+        run: |
+          callback="${{ inputs.rayfin_callback_url }}"
+          if [[ -n "$callback" ]]; then
+            python -B scripts/generate_assessment.py \
+              --audit "outputs/fabric-audit-after-autofix.json" \
+              --corrections "outputs/fabric-autofix.json" \
+              --live "outputs/playwright-results.json" \
+              --dependencies "outputs/dependency-audit.json" \
+              --output "outputs/fabric-assessment.json" \
+              --callback-url "$callback"
+          else
+            python -B scripts/generate_assessment.py \
+              --audit "outputs/fabric-audit-after-autofix.json" \
+              --corrections "outputs/fabric-autofix.json" \
+              --live "outputs/playwright-results.json" \
+              --dependencies "outputs/dependency-audit.json" \
+              --output "outputs/fabric-assessment.json"
+          fi
 
       - name: Upload audit evidence
         if: always()
@@ -156,6 +203,10 @@ jobs:
           result = json.loads(path.read_text(encoding="utf-8"))
           if result.get("decision") != "pass":
               print(f"::error::Deterministic audit failed with {result['counts']['blocking']} blocking findings")
+              raise SystemExit(1)
+          live = Path("outputs/playwright-results.json")
+          if live.exists() and json.loads(live.read_text(encoding="utf-8")).get("decision") == "fail":
+              print("::error::Live report loading validation failed")
               raise SystemExit(1)
           print("Deterministic audit passed")
           PY
