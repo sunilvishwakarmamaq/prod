@@ -203,3 +203,17 @@ The consolidated payload is always retained as workflow evidence.
 CSX standards remain intentionally out of scope. Corrections are limited to
 predefined TMDL display-folder, description and format properties. DAX,
 relationships, filters, data types and security objects are never auto-corrected.
+
+## Report construction rules
+
+When creating or editing PBIR reports, apply
+`config/report_creation_rules.json` and the
+`.github/skills/report-construction/SKILL.md` instructions. The deterministic
+validator is `scripts/report_creation_rules.py`. It checks page dimensions,
+visual margins and tab-order metadata and records deviations as blocking or
+warning findings.
+
+Formatting values include the approved palette, typography, table padding,
+currency/percentage/large-number formats, accessibility and data-documentation
+requirements. Theme, visual formatting and page layout changes remain subject
+to explicit evidence and are not silently applied to business logic.

@@ -119,6 +119,14 @@ jobs:
             --manifest "promotion-requests/$REQUEST_ID.json" \
             --output "outputs/fabric-audit.json"
 
+      - name: Validate report-construction rules
+        continue-on-error: true
+        run: |
+          report="$(python -c 'import json; print(json.load(open(\"promotion-requests/'"$REQUEST_ID"'.json\"))[\"report_path\"])')"
+          python -B scripts/report_creation_rules.py \
+            --report "$report" \
+            --output "outputs/report-construction-rules.json"
+
       - name: Apply approved low-risk TMDL corrections
         id: autofix
         continue-on-error: true
@@ -169,6 +177,7 @@ jobs:
               --corrections "outputs/fabric-autofix.json" \
               --live "outputs/playwright-results.json" \
               --dependencies "outputs/dependency-audit.json" \
+              --report-rules "outputs/report-construction-rules.json" \
               --output "outputs/fabric-assessment.json" \
               --callback-url "$callback"
           else
@@ -177,6 +186,7 @@ jobs:
               --corrections "outputs/fabric-autofix.json" \
               --live "outputs/playwright-results.json" \
               --dependencies "outputs/dependency-audit.json" \
+              --report-rules "outputs/report-construction-rules.json" \
               --output "outputs/fabric-assessment.json"
           fi
 
@@ -207,6 +217,10 @@ jobs:
           live = Path("outputs/playwright-results.json")
           if live.exists() and json.loads(live.read_text(encoding="utf-8")).get("decision") == "fail":
               print("::error::Live report loading validation failed")
+              raise SystemExit(1)
+          report_rules = Path("outputs/report-construction-rules.json")
+          if report_rules.exists() and json.loads(report_rules.read_text(encoding="utf-8")).get("decision") == "fail":
+              print("::error::Report construction rule validation failed")
               raise SystemExit(1)
           print("Deterministic audit passed")
           PY

@@ -31,12 +31,14 @@ def generate(args):
     corrections = load_optional(Path(args.corrections))
     live = load_optional(Path(args.live))
     dependencies = load_optional(Path(args.dependencies))
+    report_rules = load_optional(Path(args.report_rules))
     manifest = audit["candidate"]["manifest"]
 
     prompt_parts = [
         (ROOT / ".github/skills/change-and-standards/SKILL.md").read_text(encoding="utf-8"),
         (ROOT / ".github/skills/impact-and-summary/SKILL.md").read_text(encoding="utf-8"),
-        json.dumps({"audit": audit, "corrections": corrections, "live": live, "dependencies": dependencies}, indent=2),
+        (ROOT / ".github/skills/report-construction/SKILL.md").read_text(encoding="utf-8"),
+        json.dumps({"audit": audit, "corrections": corrections, "live": live, "dependencies": dependencies, "report_rules": report_rules}, indent=2),
     ]
     prompt = "\n\n".join(prompt_parts)
     ai_assessment = None
@@ -58,6 +60,7 @@ def generate(args):
         if item["severity"] == "blocking"
     ]
     live_blocking = bool(live and live.get("decision") == "fail")
+    report_rule_blocking = bool(report_rules and report_rules.get("decision") == "fail")
     assessment = {
         "schema_version": "1.0",
         "run_id": __import__("os").environ.get("GITHUB_RUN_ID", ""),
@@ -66,16 +69,17 @@ def generate(args):
         "candidate": audit["candidate"],
         "manifest": manifest,
         "deterministic": {
-            "decision": "fail" if blocking or live_blocking else audit["decision"],
+            "decision": "fail" if blocking or live_blocking or report_rule_blocking else audit["decision"],
             "blocking_count": len(blocking),
             "warning_count": audit["counts"]["warning"],
             "findings": audit["findings"],
             "corrections": corrections,
             "live_loading": live,
             "dependencies": dependencies,
+            "report_construction": report_rules,
         },
         "ai_assessment": ai_assessment,
-        "recommendation": "Block promotion: unresolved blocking findings require intervention." if blocking or live_blocking else "Proceed only through the existing approval and validation workflow.",
+        "recommendation": "Block promotion: unresolved blocking findings require intervention." if blocking or live_blocking or report_rule_blocking else "Proceed only through the existing approval and validation workflow.",
         "promotion_authority": "none",
     }
     write_json(ROOT / args.output, assessment)
@@ -110,6 +114,7 @@ def main():
     parser.add_argument("--corrections", default="outputs/fabric-autofix.json")
     parser.add_argument("--live", default="outputs/playwright-results.json")
     parser.add_argument("--dependencies", default="outputs/dependency-audit.json")
+    parser.add_argument("--report-rules", default="outputs/report-construction-rules.json")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--callback-url")
     args = parser.parse_args()

@@ -1,0 +1,75 @@
+{
+  "design": {
+    "contrast_minimum": 2.0,
+    "border_radius_px": 6,
+    "border_color": "#FFFFFF",
+    "padding_px": 15,
+    "table_header_alignment": "center",
+    "table_value_alignment": "center",
+    "background_color": "#FFFFFF"
+  },
+  "palette": {
+    "negative": {
+      "font": "#a51919",
+      "cell_background": "#FCCDCD",
+      "bar": "#C62828"
+    },
+    "neutral": {
+      "font": "#324047",
+      "cell_background": "#CFDBDC",
+      "bar": "#90A4AE"
+    },
+    "positive": {
+      "font": "#18551D",
+      "cell_background": "#C8E5C9",
+      "bar": "#2E7D32"
+    },
+    "table": {
+      "alternate_row": "#F5F6FA",
+      "grid_border": "#B3B3B3"
+    }
+  },
+  "layout": {
+    "minimum_page_width": 1280,
+    "minimum_page_height": 720,
+    "minimum_visual_margin_px": 15,
+    "row_padding_px": 5
+  },
+  "typography": {
+    "minimum_header_font_px": 10,
+    "minimum_value_font_px": 9,
+    "short_codes_can_be_centered": true
+  },
+  "formatting": {
+    "currency_format": "$#,0.00",
+    "percentage_format": "0.0%",
+    "large_number_format": "#,0",
+    "decimal_precision": 2,
+    "thousands_separator": true
+  },
+  "ui": {
+    "filters_visible_at_top_or_left": true,
+    "page_slicers_enabled": true,
+    "reset_filters_enabled": true,
+    "drill_or_cross_filter_enabled": true,
+    "accessibility_alt_text_required": true,
+    "tab_order_required": true
+  },
+  "totals": {
+    "subtotals_and_grand_totals_distinguished": true
+  },
+  "data_documentation": {
+    "data_notes_required": true,
+    "query_source_names_documented": true,
+    "sharepoint_documentation_included": true,
+    "known_limitations_documented": true
+  },
+  "corrections": {
+    "apply_page_dimensions": true,
+    "apply_visual_margin": false,
+    "apply_theme_palette": false,
+    "apply_table_formatting": false,
+    "apply_filter_configuration": false,
+    "apply_accessibility_metadata": false
+  }
+}
