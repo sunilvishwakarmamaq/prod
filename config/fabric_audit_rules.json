@@ -5,7 +5,9 @@
   },
   "tmdl": {
     "minimum_tables": 1,
-    "measure_display_folder": "CSX Measures"
+    "measure_display_folder": "CSX Measures",
+    "object_description_prefix": "CSX:",
+    "default_measure_format": "0.00"
   },
   "corrections": {
     "approved_tmdl_measure_display_folder": true,

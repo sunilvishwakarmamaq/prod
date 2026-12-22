@@ -44,7 +44,7 @@ class FabricAuditTests(unittest.TestCase):
         self.write_report(baseline)
         self.write_report(candidate, 2)
         findings = audit_module.compare_pbir(baseline, candidate)
-        self.assertTrue(any(f["rule"] == "visual_set_changed" for f in findings))
+        self.assertTrue(any(f["rule"] == "visual_added" for f in findings))
 
     def test_malformed_pbir_fails_closed(self):
         candidate = self.root / "candidate"
@@ -80,7 +80,8 @@ class FabricAuditTests(unittest.TestCase):
         self.write_model(candidate)
         (baseline / "definition/tables/Removed.tmdl").write_text("table Removed\n")
         findings = audit_module.compare_tmdl(baseline, candidate)
-        removed = [f for f in findings if f["rule"] == "table_removed"]
+        removed = [f for f in findings if f["rule"] == "tmdl_object_removed"]
+        self.assertTrue(removed)
         self.assertEqual(removed[0]["severity"], "blocking")
 
 
